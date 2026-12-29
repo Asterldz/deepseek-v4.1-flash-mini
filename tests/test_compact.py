@@ -12,9 +12,10 @@ def test_compact_config_module_shapes_and_topology():
     with torch.device('meta'):
         m = TextMini(c)
     assert sum(p.numel() for p in m.parameters()) == 501_539_072
-    from research.estimate_v41_text_mini import estimate
-    ledger = estimate(json.loads(Path('configs/v41_text_mini_500m.json').read_text()))
+    from v41_mini.inspect import parameter_ledger
+    ledger = parameter_ledger(c)
     assert ledger['total_backbone_including_engram'] == sum(p.numel() for p in m.parameters())
+    assert sum(ledger['optimizer_parameter_groups'].values()) == ledger['total_backbone_including_engram']
     assert len(m.blocks) == 24
     assert m.embed.weight is not m.head.weight
     assert [i for i, b in enumerate(m.blocks) if b.attention.compressor is not None] == [2, 6, 10, 12]

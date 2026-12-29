@@ -42,9 +42,15 @@ class MoE(nn.Module):
         weights = scores.gather(-1, indices)
         weights = weights/weights.sum(-1, keepdim=True).clamp_min(1e-20)*self.route_scale
         out = self.shared(flat).float()
-        # Execute even empty selections: stable DDP graph, zero grads on unvisited experts.
-        # Correctness-first; replace Python dispatch with grouped GEMM before a long GPU run.
-        for e, expert in enumerate(self.experts):
+        # During training with autograd, visit all experts (even empty selections) to keep
+        # DDP gradient graphs identical across ranks. During inference/no-grad, skip empty
+        # experts while preserving ascending expert summation order (bit-exact match).
+        if self.training and torch.is_grad_enabled():
+            expert_ids = range(len(self.experts))
+        else:
+            expert_ids = indices.unique().tolist()
+        for e in expert_ids:
+            expert = self.experts[e]
             rows, slots = torch.where(indices == e)
             y = expert(flat[rows]).float()*weights[rows, slots, None]
             out = out.index_add(0, rows, y)
