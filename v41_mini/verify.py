@@ -165,7 +165,7 @@ def format_markdown(report):
         f"| `bounded_replay` decoder tokens skipped (`seq=24, window=8`) | `{c['bounded_replay_decoder_skip_ratio']*100:.1f}%` (`{c['bounded_replay_decoder_tokens']}/{c['bounded_replay_encoder_tokens']}`) |",
         f"| mHC 20-step Sinkhorn row / col max residual | `{c['mhc_sinkhorn_row_max_err']:.2e}` / `{c['mhc_sinkhorn_col_max_err']:.2e}` |",
         f"| `routing_bias` after `.bfloat16()` (dtype / conv err / 0.001 step err) | `{c['router_bias_dtype_after_bf16']}` / `{c['router_bias_bf16_conversion_err']:.1e}` / `{c['router_bias_sub_ulp_step_err']:.1e}` |",
-        f"| Sparse-eval MoE vs dense loop `max_abs_diff` (32+1 top-4) | `{c['moe_sparse_eval_vs_dense_max_abs_diff']:.1e}` (`{c['moe_single_token_speedup']}x` faster 1-token CPU) |",
+        f"| Sparse-eval MoE vs dense loop `max_abs_diff` (32+1 top-4) | `{c['moe_sparse_eval_vs_dense_max_abs_diff']:.1e}` |",
     ]
     return '\n'.join(lines)
 
